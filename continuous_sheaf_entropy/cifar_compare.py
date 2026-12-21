@@ -76,11 +76,20 @@ def build_features():
     rng = np.random.default_rng(SEED)
     vidx = np.concatenate([rng.choice(va[ytr[va] == k], 200, replace=False) for k in range(10)])
     tidx = np.random.default_rng(SEED + 1).choice(len(yte), 3000, replace=False)
-    if FEATURES == "cnn":
+    if FEATURES != "pixel":
+        # External features (FEATURE_FILE): centred, PCA-rotated on the 45k training split so
+        # that the first d coordinates are principal components, as for the pixel features.
         f = np.load(os.environ.get("FEATURE_FILE", "/tmp/cifar/cnn_feats.npz"))
-        if f["tr"].shape[0] != 50000 or f["te"].shape[0] != 10000 or f["tr"].shape[1] < 128:
+        Ftr, Fte = f["tr"], f["te"]
+        if Ftr.shape[0] != 50000 or Fte.shape[0] != 10000 or Ftr.shape[1] < 128:
             raise ValueError("feature file must hold tr (50000, d) and te (10000, d) with d >= 128")
-        return dict(Fv=f["tr"][vidx], yv=ytr[vidx], Ft=f["te"][tidx], yt=yte[tidx])
+        tr, _ = make_splits(ytr)
+        rng_fit = np.random.default_rng(SEED)
+        sub = Ftr[rng_fit.choice(tr, min(10000, tr.size), replace=False)].astype(np.float64)
+        mu = sub.mean(axis=0)
+        _, _, Vt = np.linalg.svd(sub - mu, full_matrices=False)
+        V = Vt[:128].T
+        return dict(Fv=((Ftr[vidx] - mu) @ V), yv=ytr[vidx], Ft=((Fte[tidx] - mu) @ V), yt=yte[tidx])
     return dict(Fv=project(Xtr[vidx]), yv=ytr[vidx], Ft=project(Xte[tidx]), yt=yte[tidx])
 
 
