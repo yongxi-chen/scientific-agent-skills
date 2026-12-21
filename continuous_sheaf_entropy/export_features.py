@@ -1,4 +1,4 @@
-"""Export frozen encoder features in the layout read by cifar_compare (FEATURES=...).
+"""Export frozen encoder features in the layout read by cifar_common (FEATURES=...).
 
 Run this on a machine that has the pretrained weights (for example your laptop):
 
@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
-from pathlib import Path
 
 import numpy as np
 import torch

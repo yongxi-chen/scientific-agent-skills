@@ -20,7 +20,6 @@ from continuous_sheaf_entropy.sheaf import (
     node_terms,
     prune_bottom_up,
     recursive_code,
-    soft_split,
     split_terms,
 )
 

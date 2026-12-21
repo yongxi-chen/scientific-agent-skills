@@ -127,18 +127,17 @@ python -m continuous_sheaf_entropy.cifar_experiments noise
 
 ## 三种方案与 MCR² 的完整对比（CIFAR-10）
 
-运行方式（各阶段依次执行，结果写入 `results/cifar/compare.json`，报告写入 `results/cifar/comparison.md`）：
+运行方式。三个方案各有独立脚本，输出写入 `results/cifar/<FEATURES>/`：
 
 ```
-python -m continuous_sheaf_entropy.cifar_compare grid     # 方案 B 与 MCR²-flat 网格（27 组）
-python -m continuous_sheaf_entropy.cifar_compare prune    # 方案 B 自底向上剪枝
-python -m continuous_sheaf_entropy.cifar_compare kmeans
-python -m continuous_sheaf_entropy.cifar_compare planA    # 方案 A 层级网格（15 组）
-python -m continuous_sheaf_entropy.cifar_compare select   # 方案 C：K = 2..16
-python -m continuous_sheaf_entropy.cifar_compare corr     # 方案 C：诊断量与 ACC 的 Spearman 相关
-python -m continuous_sheaf_entropy.cifar_compare test     # 所有选中配置各在测试集上运行一次
-python -m continuous_sheaf_entropy.cifar_compare report
+python -m continuous_sheaf_entropy.cifar_plan_b grid prune kmeans test report   # 方案 B 与 MCR²-flat
+python -m continuous_sheaf_entropy.cifar_plan_a grid test report               # 方案 A 层级
+python -m continuous_sheaf_entropy.cifar_plan_c corr select test report        # 方案 C 诊断（需先运行方案 B）
 ```
+
+`FEATURES` 取 `pixel`（默认）、`dino` 或 `cnn`；非像素特征需要设置 `FEATURE_FILE`。一次运行全部方案可用 `bash continuous_sheaf_entropy/run_cifar_plans.sh`。
+
+**旧结果。** 早先的合并脚本 `cifar_compare.py` 已删除，其输出移至 `results/cifar/legacy_combined/`，不再引用。
 
 **设置。** 同一套像素 PCA 特征；验证集 2000 张，测试集 3000 张。超参数只在验证集上选择。每个方法给出两种选择准则：**oracle**（用标签选验证 ACC 最高，作为上界）和 **label-free**（方案 B 用 $\mathcal G_{\rm null}$，方案 A 用分层 $\mathcal G$，MCR² 用 $\Delta R$，都不用标签）。
 
@@ -206,4 +205,4 @@ python -m continuous_sheaf_entropy.cifar_compare report
 - 标签 $K$ 选择依然失败：$\arg\max\mathcal G_{\rm null}$ 与 $\arg\max\mathcal G$ 都选出 $K=2$。
 - 注意：smoke 报告的"Reference"行引用的是像素特征下的有监督基线，与 CNN 特征不对应，请勿在 CNN 结果中引用。
 
-**下一步。** 要做真正的深度特征实验，需要有人提供权重文件（放在仓库外，或者在本地提取好特征后上传到 `/tmp/cifar/`）。拿到后，`cifar_compare` 的 `FEATURES` 机制可以直接接入：只需把特征保存为与 `cnn_feats.npz` 相同格式即可。
+**下一步。** 要做真正的深度特征实验，需要有人提供权重文件（放在仓库外，或者在本地提取好特征后上传到 `/tmp/cifar/`）。拿到后，`FEATURES` 机制（见 `cifar_common.py`）可以直接接入：只需把特征保存为与 `cnn_feats.npz` 相同格式即可。

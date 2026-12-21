@@ -18,6 +18,7 @@ G = R_root - Z_root = sum_{internal v} P_v (Delta R_v - Lambda_v)   (net gain)
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from itertools import combinations
 
 import numpy as np
 
@@ -210,12 +211,17 @@ def build_topdown(
     n_null: int = 10,
     max_depth: int = 3,
     min_mass: float = 5.0,
+    split_kwargs: dict | None = None,
 ) -> Node:
     """Top-down construction (§2.4 step 1).
 
-    A node is split into K_of_depth(l) children at resolution eps_of_depth(l) if
-        Delta R_v - mean(Delta R under random partitions) > gamma * Lambda_v,
-    i.e. the geometric gain beats both the label cost and the finite-sample null.
+    K_of_depth(l) is either an int or a sequence of candidate child counts. For each
+    candidate K a soft split is fitted at resolution eps_of_depth(l) and scored by
+        crit(K) = Delta R_v - mean(Delta R under random partitions) - gamma * Lambda_v,
+    the geometric gain net of both the finite-sample null and the label cost. The
+    node is split into the best-scoring K if crit > 0 and every child keeps at least
+    min_mass samples; otherwise it stays a leaf. With a single candidate this is the
+    rule "split iff the geometric gain beats both the null and gamma * Lambda".
     """
     rng = np.random.default_rng(rng)
     m = Z.shape[1]
@@ -225,39 +231,69 @@ def build_topdown(
         v = stack.pop()
         if v.depth >= max_depth:
             continue
-        K, eps = K_of_depth(v.depth), eps_of_depth(v.depth)
-        Q, _ = soft_split(Z, v.w, K, eps, rng=rng)
-        s = split_terms(Z, v.w, Q, eps)
-        baseline = null_gain(Z, v.w, K, eps, n_null, rng)
-        child_mass = Q * v.w
-        if (s["dR"] - baseline > gamma * s["Lam"]) and np.all(child_mass.sum(axis=1) >= min_mass):
+        eps = eps_of_depth(v.depth)
+        cands = K_of_depth(v.depth)
+        cands = (cands,) if np.isscalar(cands) else tuple(cands)
+        best = None
+        for K in cands:
+            Q, _ = soft_split(Z, v.w, K, eps, rng=rng, **(split_kwargs or {}))
+            child_mass = Q * v.w
+            if not np.all(child_mass.sum(axis=1) >= min_mass):
+                continue
+            s = split_terms(Z, v.w, Q, eps)
+            baseline = null_gain(Z, v.w, K, eps, n_null, rng)
+            crit = s["dR"] - baseline - gamma * s["Lam"]
+            if best is None or crit > best[0]:
+                best = (crit, K, child_mass)
+        if best is not None and best[0] > 0:
+            _, K, child_mass = best
             v.children = [Node(w=child_mass[c], depth=v.depth + 1) for c in range(K)]
             stack.extend(v.children)
     return root
 
 
-def prune_bottom_up(Z: np.ndarray, weights: list[np.ndarray], eps: float, gamma: float) -> list[np.ndarray]:
+def prune_bottom_up(
+    Z: np.ndarray,
+    weights: list[np.ndarray],
+    eps: float,
+    gamma: float,
+    n_null: int = 5,
+    rng=None,
+) -> list[np.ndarray]:
     """Bottom-up MDL pruning (§2.4 step 2).
 
-    Start from clusters (indicator weight vectors). Repeatedly merge the pair
-    whose binary split has the smallest local gain Delta R_ab - gamma H(p_a, p_b);
-    stop when every remaining split is worth its label cost.
+    Start from clusters (indicator weight vectors). Repeatedly merge the pair with the smallest
+    local gain  Delta R_ab - mean(Delta R under random splits of the pair) - gamma * Lambda_ab,
+    and stop when every remaining pair is worth its label cost (gain >= 0). The null term makes the
+    merge threshold insensitive to the sample size; with n_null = 0 it is the uncorrected rule.
+    Pair statistics are cached and only pairs involving a new cluster are recomputed.
     """
-    clusters = [np.asarray(w, float) for w in weights]
-    while len(clusters) > 1:
+    rng = np.random.default_rng(rng)
+
+    def pair_stats(wa, wb):
+        parent = wa + wb
+        Q = np.stack([wa, wb]) / np.maximum(parent, 1e-300)
+        s = split_terms(Z, parent, Q, eps)
+        base = null_gain(Z, parent, 2, eps, n_null, rng) if n_null > 0 else 0.0
+        return s["dR"] - base, s["Lam"]
+
+    C = {i: np.asarray(w, float) for i, w in enumerate(weights)}
+    nxt = len(C)
+    cache: dict = {}
+    while len(C) > 1:
         best = None
-        for a in range(len(clusters)):
-            for b in range(a + 1, len(clusters)):
-                wa, wb = clusters[a], clusters[b]
-                parent = wa + wb
-                Q = np.stack([wa, wb]) / np.maximum(parent, 1e-300)
-                s = split_terms(Z, parent, Q, eps)
-                gain = s["dR"] - gamma * s["Lam"]
-                if best is None or gain < best[0]:
-                    best = (gain, a, b)
+        for a, b in combinations(sorted(C), 2):
+            if (a, b) not in cache:
+                cache[(a, b)] = pair_stats(C[a], C[b])
+            dR, lam = cache[(a, b)]
+            gain = dR - gamma * lam
+            if best is None or gain < best[0]:
+                best = (gain, a, b)
         gain, a, b = best
         if gain >= 0:
             break
-        merged = clusters[a] + clusters[b]
-        clusters = [c for k, c in enumerate(clusters) if k not in (a, b)] + [merged]
-    return clusters
+        merged = C.pop(a) + C.pop(b)
+        cache = {k: v for k, v in cache.items() if a not in k and b not in k}
+        C[nxt] = merged
+        nxt += 1
+    return list(C.values())
