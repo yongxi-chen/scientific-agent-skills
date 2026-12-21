@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import itertools
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -51,7 +52,10 @@ from .sheaf import (
     split_terms,
 )
 
-OUT = Path(__file__).resolve().parent / "results" / "cifar"
+BASE = Path(__file__).resolve().parent / "results" / "cifar"
+# FEATURES=cnn selects the smoke-test encoder features; the output then goes to a separate folder.
+FEATURES = os.environ.get("FEATURES", "pixel")
+OUT = BASE if FEATURES == "pixel" else BASE / f"smoke_{FEATURES}"
 STATE = OUT / "compare.json"
 SEED = 0
 SUPER = np.array([1, 1, 0, 0, 0, 0, 0, 0, 1, 1])  # 1 = vehicle (airplane, automobile, ship, truck)
@@ -72,6 +76,9 @@ def build_features():
     rng = np.random.default_rng(SEED)
     vidx = np.concatenate([rng.choice(va[ytr[va] == k], 200, replace=False) for k in range(10)])
     tidx = np.random.default_rng(SEED + 1).choice(len(yte), 3000, replace=False)
+    if FEATURES == "cnn":
+        f = np.load("/tmp/cifar/cnn_feats.npz")
+        return dict(Fv=f["tr"][vidx], yv=ytr[vidx], Ft=f["te"][tidx], yt=yte[tidx])
     return dict(Fv=project(Xtr[vidx]), yv=ytr[vidx], Ft=project(Xte[tidx]), yt=yte[tidx])
 
 
@@ -326,10 +333,14 @@ def stage_test(st: dict, F: dict) -> None:
 
 
 def stage_report(st: dict, F: dict) -> None:
-    sup = json.loads((OUT / "supervised.json").read_text(encoding="utf-8"))
     t = st["test"]
+    ref = ""
+    if (BASE / "supervised.json").exists():
+        sup = json.loads((BASE / "supervised.json").read_text(encoding="utf-8"))
+        ref = (f"Reference (full test set, 10000 images, pixel PCA features): subspace classifier {sup['test_subspace']:.4f}, "
+               f"nearest centroid {sup['test_nearest_centroid']:.4f}, logistic regression {sup['test_logistic']:.4f}.")
     lines = [
-        "# CIFAR-10: Plans A/B/C and MCR^2 on the same pixel features",
+        f"# CIFAR-10: Plans A/B/C and MCR^2 on {'pixel PCA' if FEATURES == 'pixel' else FEATURES + ' smoke-test'} features",
         "",
         "Test subset: 3000 CIFAR-10 test images (the classifier rows use all 10000).",
         "Hyper-parameters chosen on a 2000-image validation subset of the training split.",
@@ -352,8 +363,7 @@ def stage_report(st: dict, F: dict) -> None:
         lines.append(f"| {name} | hierarchy | {r['d']} | {r['sched']} | leaf {r['leaf_acc']:.4f}, superclass {r['sup_acc']:.4f} | {r['leaf_nmi']:.4f} |")
     lines += [
         "",
-        f"Reference (full test set, 10000 images, same pixel PCA features): subspace classifier {sup['test_subspace']:.4f}, "
-        f"nearest centroid {sup['test_nearest_centroid']:.4f}, logistic regression {sup['test_logistic']:.4f}.",
+        ref,
         "",
         "## Plan C: which diagnostic tracks clustering accuracy (validation, 27 flat configurations)",
         "",

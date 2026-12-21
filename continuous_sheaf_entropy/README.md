@@ -181,3 +181,29 @@ python -m continuous_sheaf_entropy.cifar_compare report
 4. **诊断量中 $\Delta R$ 与 ACC 的相关最强。** $\mathcal G_{\rm null}$ 的相关性较弱，且 p 值不显著（0.067）。这与"$\mathcal G_{\rm null}$ 是更好的诊断"的假设不一致，需要如实写入论文。
 5. **差距多数在噪声范围内。** 测试集 3000 张的 ACC 标准误约 0.75%，验证集 2000 张约 0.9%。0.19 与 0.22 的差异接近两个标准误，选择偏差也很明显：验证 ACC 0.233 到测试 0.191 的下降说明 27 组网格的 oracle 选择有过拟合。
 6. **需要更强的特征。** 论文层面的比较必须使用深度特征（例如 ResNet 或自监督编码器的特征），这需要 GPU 与可访问的预训练权重，目前的沙箱不具备。
+
+## 深度特征：权重获取尝试与冒烟测试
+
+**结论：本环境拿不到任何预训练 CIFAR-10 或 ImageNet 权重，因此本仓库目前的全部结果仍是像素特征。**
+
+按优先级检查的结果：
+
+1. **方式 1（预训练 CIFAR 编码器，如 MCR²-CTRL 或 ResNet）。** 没有本地缓存（`~/.cache` 中只有 matplotlib 与 pip）。MCR² 官方仓库不含权重文件，其 release 页面没有资产。GitHub 的 release 资产会 302 跳转到 `objects.githubusercontent.com`，该域名不可达。`download.pytorch.org`、HuggingFace、Google 存储均不可达。
+2. **方式 3（ImageNet 轻量骨干，离线缓存）。** 同样没有缓存。PyPI 上的 `robustbench`（0.2 MB）和 `timm`（2.8 MB）wheel 不含权重，权重仍要从外部下载。
+3. **方式 2（CPU 从头训练，仅冒烟）。** 已完成。PyTorch 2.16（CPU 运行，无 CUDA）通过 PyPI 安装。编码器为 4 层 CNN，只用旋转预测（4 类旋转角）训练 1 个 epoch，不使用类别标签，因此特征对无监督聚类是合法的。
+
+**冒烟测试结果。** 特征保存在 `/tmp/cifar/cnn_feats.npz`（不入库）。同一套流水线以 `FEATURES=cnn` 运行，结果写入 `results/cifar/smoke_cnn/`。这次运行的目的只是验证管线能跑通，不用于结论。
+
+| 方法 | 测试 ACC（3000 张） |
+|---|---|
+| 软 BA（标签 oracle） | 0.187 |
+| MCR²-flat（最大 $\Delta R$） | 0.192 |
+| k-means | 0.222 |
+| 方案 A 叶层 | 0.185 |
+
+- 方案 A 的超类准确率为 0.533，仍低于"全部预测为动物"的基线 0.6。
+- $\mathcal G$ 与 $\mathcal G_{\rm null}$ 的 Spearman 相关（与 ACC）都是 +0.07（p=0.72）。$\Delta R$ 的相关为 +0.77，比 $\mathcal G$ 强得多，说明在这组特征上，标签代价 $\Lambda$ 的惩罚反而削弱了诊断能力。
+- 标签 $K$ 选择依然失败：$\arg\max\mathcal G_{\rm null}$ 与 $\arg\max\mathcal G$ 都选出 $K=2$。
+- 注意：smoke 报告的"Reference"行引用的是像素特征下的有监督基线，与 CNN 特征不对应，请勿在 CNN 结果中引用。
+
+**下一步。** 要做真正的深度特征实验，需要有人提供权重文件（放在仓库外，或者在本地提取好特征后上传到 `/tmp/cifar/`）。拿到后，`cifar_compare` 的 `FEATURES` 机制可以直接接入：只需把特征保存为与 `cnn_feats.npz` 相同格式即可。
