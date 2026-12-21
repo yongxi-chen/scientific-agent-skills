@@ -77,7 +77,9 @@ def build_features():
     vidx = np.concatenate([rng.choice(va[ytr[va] == k], 200, replace=False) for k in range(10)])
     tidx = np.random.default_rng(SEED + 1).choice(len(yte), 3000, replace=False)
     if FEATURES == "cnn":
-        f = np.load("/tmp/cifar/cnn_feats.npz")
+        f = np.load(os.environ.get("FEATURE_FILE", "/tmp/cifar/cnn_feats.npz"))
+        if f["tr"].shape[0] != 50000 or f["te"].shape[0] != 10000 or f["tr"].shape[1] < 128:
+            raise ValueError("feature file must hold tr (50000, d) and te (10000, d) with d >= 128")
         return dict(Fv=f["tr"][vidx], yv=ytr[vidx], Ft=f["te"][tidx], yt=yte[tidx])
     return dict(Fv=project(Xtr[vidx]), yv=ytr[vidx], Ft=project(Xte[tidx]), yt=yte[tidx])
 
