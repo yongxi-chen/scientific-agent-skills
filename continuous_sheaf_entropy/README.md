@@ -124,3 +124,60 @@ python -m continuous_sheaf_entropy.cifar_experiments noise
 - 真实标签在 $d=64,\epsilon=0.7$ 下 $\mathcal G=-0.525<0$，即像素特征上真实类划分在此分辨率下不划算。这是一个实质结论，说明像素空间中的类结构不足以支撑 $\Lambda=\ln10$ 的标签代价。
 - 临界分辨率 $\epsilon^\star=0.543$：只有在更细的分辨率下真实划分才有正的净收益。
 - 标签污染 0 到 0.5 时，$\mathcal G$ 从 -0.525 单调降至 -1.127，与合成数据的方向一致。
+
+## 三种方案与 MCR² 的完整对比（CIFAR-10）
+
+运行方式（各阶段依次执行，结果写入 `results/cifar/compare.json`，报告写入 `results/cifar/comparison.md`）：
+
+```
+python -m continuous_sheaf_entropy.cifar_compare grid     # 方案 B 与 MCR²-flat 网格（27 组）
+python -m continuous_sheaf_entropy.cifar_compare prune    # 方案 B 自底向上剪枝
+python -m continuous_sheaf_entropy.cifar_compare kmeans
+python -m continuous_sheaf_entropy.cifar_compare planA    # 方案 A 层级网格（15 组）
+python -m continuous_sheaf_entropy.cifar_compare select   # 方案 C：K = 2..16
+python -m continuous_sheaf_entropy.cifar_compare corr     # 方案 C：诊断量与 ACC 的 Spearman 相关
+python -m continuous_sheaf_entropy.cifar_compare test     # 所有选中配置各在测试集上运行一次
+python -m continuous_sheaf_entropy.cifar_compare report
+```
+
+**设置。** 同一套像素 PCA 特征；验证集 2000 张，测试集 3000 张。超参数只在验证集上选择。每个方法给出两种选择准则：**oracle**（用标签选验证 ACC 最高，作为上界）和 **label-free**（方案 B 用 $\mathcal G_{\rm null}$，方案 A 用分层 $\mathcal G$，MCR² 用 $\Delta R$，都不用标签）。
+
+**MCR² 的处理。** 官方实现需要 GPU 训练 ResNet，沙箱做不到。这里的 MCR²-flat 是同一求解器取 $\gamma\to0.01$，即只最大化 $\Delta R$，没有标签代价也没有层级，因此是在相同特征上的公平对照。
+
+**测试集结果（3000 张）**
+
+| 方法 | 选择准则 | d | ε | ACC | NMI |
+|---|---|---|---|---|---|
+| 方案 B：软 BA | oracle（验证 ACC） | 64 | 0.9 | 0.191 | 0.081 |
+| 方案 B：软 BA | label-free（$\mathcal G_{\rm null}$） | 128 | 0.9 | 0.215 | 0.090 |
+| 方案 B：软 BA + 剪枝 | 验证调 $\gamma$ | 64 | 0.9 | 0.188 | 0.090 |
+| MCR²-flat | oracle | 128 | 1.3 | 0.191 | 0.073 |
+| MCR²-flat | label-free（最大 $\Delta R$） | 128 | 0.9 | 0.215 | 0.090 |
+| 方案 A：层级 | oracle / label-free（分层 $\mathcal G$） | 64 | (0.5, 0.5) | 叶 ACC 0.224，超类 0.576 | 0.091 |
+| k-means | 验证调 $d$ | 128 | - | **0.232** | 0.097 |
+
+参考（全部 10000 张测试集，同一像素特征）：子空间分类器 0.353，最近质心 0.258，逻辑回归 0.388。
+
+**文献参考（不可直接比较）。** Yu et al. (2020) 在 CIFAR-10 上用 ResNet-18 自监督特征得到 MCR²-Ctrl 的 ACC 0.684、NMI 0.630，k-means 为 0.229 / 0.087。我们的特征是像素，因此差距主要来自特征，不能归因于方法。
+
+**方案 C：诊断量能否跟踪 ACC（验证集，27 组）**
+
+| 诊断量 | Spearman ρ（与 ACC） | p |
+|---|---|---|
+| $\Delta R$ | +0.625 | 0.0005 |
+| $\eta=\Delta R/\Lambda$ | +0.597 | 0.001 |
+| $\mathcal G$ | +0.502 | 0.008 |
+| $\mathcal G_{\rm null}$ | +0.358 | 0.067 |
+| 成员熵 | −0.405 | 0.036 |
+| $\Lambda$ | −0.196 | 0.33 |
+
+在 K 选择上，$\arg\max\mathcal G_{\rm null}$ 选出 $K=2$，$\arg\max\mathcal G$ 选出 $K=15$，标签 oracle 为 $K=10$（真实值）。label-free 的 K 选择在这组数据上失败。
+
+**结论与注意事项**
+
+1. **三种方案在像素特征上都没有超过 k-means。** 测试 ACC 在 0.19–0.23 之间，k-means 0.232 最高。
+2. **方案 A 的超类层没有信号。** 超类准确率 0.576 低于"全部预测为动物"的基线 0.6，因此层级只在叶层上有意义（叶 ACC 0.224），而叶层与方案 B 持平。
+3. **MCR²-flat 与软 BA 基本相同。** 在该数据上，加入 $\Lambda$ 的惩罚并没有带来明显差别，这与方案 B 的理论预期一致（当 $K=10$ 时 $\Lambda$ 近似为常数）。
+4. **诊断量中 $\Delta R$ 与 ACC 的相关最强。** $\mathcal G_{\rm null}$ 的相关性较弱，且 p 值不显著（0.067）。这与"$\mathcal G_{\rm null}$ 是更好的诊断"的假设不一致，需要如实写入论文。
+5. **差距多数在噪声范围内。** 测试集 3000 张的 ACC 标准误约 0.75%，验证集 2000 张约 0.9%。0.19 与 0.22 的差异接近两个标准误，选择偏差也很明显：验证 ACC 0.233 到测试 0.191 的下降说明 27 组网格的 oracle 选择有过拟合。
+6. **需要更强的特征。** 论文层面的比较必须使用深度特征（例如 ResNet 或自监督编码器的特征），这需要 GPU 与可访问的预训练权重，目前的沙箱不具备。
