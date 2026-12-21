@@ -1,0 +1,79 @@
+# 连续叠熵（Continuous Sheaf Entropy）：三条研究方案的代码实现与验证
+
+本目录实现论文草稿中的三条研究路线，并用合成数据验证其中的公式与结论。
+
+| 研究方案 | 模块 | 内容 |
+|---|---|---|
+| A 理论 | `coding_rate.py`, `sheaf.py` | 连续叠熵递归 $\mathcal Z_v=\Lambda_v+\sum_c p_{c\mid v}\mathcal Z_c$，编码率链式法则，净收益 $\mathcal G$ |
+| B 算法 | `sheaf.py` | 软划分的 MM + Blahut–Arimoto（BA）求解，自顶向下构建，自底向上剪枝 |
+| C 诊断 | `diagnostics.py` | 用 $\mathcal G$、节点分解、$\eta$、临界分辨率 $\epsilon^\star$、几何夹角评价划分 |
+
+运行方式（仓库根目录）：
+
+```
+python -m pip install numpy matplotlib pytest   # 或使用 venv
+python -m pytest continuous_sheaf_entropy/tests -q
+python -m continuous_sheaf_entropy.run_experiments
+```
+
+输出保存在 `results/summary.json` 与 `results/diagnostics.png`。
+
+## 符号
+
+- $Z\in\mathbb R^{d\times m}$：特征矩阵，列 $z_i$ 为单位范数样本（MCR² 约定）；$m$ 为样本数，$d$ 为维数。
+- $w\in\mathbb R^m_{\ge0}$：节点的成员权重，即 $\Pi_v=\mathrm{diag}(w)$ 的对角元；$t_v=\sum_i w_i$ 为有效样本数。
+- $\epsilon$：编码精度（分辨率）；$a=d/\epsilon^2$。
+- $\Sigma_v=Z\,\Pi_v Z^\top/t_v$：加权二阶矩；$R_v=\tfrac12\log\det(\mathbf I+a\Sigma_v)$：编码率（nat）。
+- $p_{c\mid v}=t_c/t_v$：条件概率；$\pi_{c\mid v}(i)=w_c(i)/w_v(i)$：条件隶属度，$\sum_c\pi_{c\mid v}(i)=1$。
+- $\Lambda_v=H(p_{\cdot\mid v})-\frac1{t_v}\sum_i w_v(i)H(\pi_{\cdot\mid v}(i))$：标签信息（即互信息 $I(X;C)$）。
+- $\Delta R_v=R_v-\sum_c p_{c\mid v}R_c$：Jensen 间隙，即划分带来的几何收益。
+- $\mathcal G=R_{\rm root}-\mathcal Z_{\rm root}=\sum_{v\ \rm int}P_v(\Delta R_v-\Lambda_v)$：净收益，$P_v=t_v/m$。
+
+## 已验证的结论
+
+以下结论均由代码中的测试或实验直接验证（14 个测试全部通过）。
+
+1. **编码率的 Gram 形式与直接行列式一致**（$d\le m$ 与 $d>m$ 两种情形）。
+2. **边际能量是 $\partial(t_cR_c)/\partial w_i$ 的正确梯度**。推导：$tR=\tfrac t2\log\det M$，$M=\mathbf I+a\Sigma$，利用 $S=t(M-\mathbf I)/a$ 化简得
+   $$e_c(i)=\tfrac12\big[\log\det M_c+a\,z_i^\top M_c^{-1}z_i+\mathrm{tr}M_c^{-1}-d\big],$$
+   与有限差分在三个样本点上吻合。
+3. **BA 更新是 MM 步**：线性化凹函数 $\sum_c t_cR_c$ 给出上界，BA 步精确最小化该上界，因此目标函数单调不增（测试通过）。固定点为 $\pi_{c\mid v}(i)\propto p_{c\mid v}\exp(-e_c(i)/\gamma)$，温度为 $\gamma$，无需额外的 $t_v$ 因子。
+4. **闭式基准精确成立**：$d=100,K=4$ 的正交等大块，数值 $\Delta R$ 与 $\frac d2\ln(1+\epsilon^{-2})-\frac d{2K}\ln(1+K\epsilon^{-2})$ 在 $\epsilon=0.3,0.5,1$ 处逐位相同（$\epsilon=0.5$ 时为 45.0567 nat，$\Lambda=\ln4=1.3863$ nat）。
+5. **链式法则与净收益恒等式**：单一分辨率下 $R_{\rm root}=\sum_{\rm int}P\Delta R+\sum_{\rm leaf}PR$，且 $\mathcal G=R_{\rm root}-\mathcal Z_{\rm root}$（测试与 A2 实验均给出相同数值 6.8028）。
+6. **有效维数**：$d_{\rm eff}=\sum_j\frac{a\lambda_j}{1+a\lambda_j}=\partial R/\partial\ln(1/\epsilon)$，有限差分验证。
+7. **$\Lambda$ 即互信息**：$\Lambda=\mathbb E_i\,\mathrm{KL}(\pi(i)\Vert p)\ge0$，测试通过。
+
+## 实验结果（`run_experiments.py`）
+
+**A 层级。**
+
+- A2：真实层级（2 个超类、4 个叶）上，单一分辨率 $\epsilon=0.5$ 时 $\mathcal G=6.8028$，与 $R_{\rm root}-\mathcal Z_{\rm root}$ 一致；采用分辨率序列 $(1.0,0.5,0.5)$ 时分层求和得 $\mathcal G=1.3930$。两者不同，说明逐层分辨率确实改变了目标（见下方"修正"第 2 条）。
+- A3：自顶向下构建在超类层上准确率为 1.000；叶层的类内划分被正确拒绝（边际 $\Delta R-\text{null}-\Lambda<0$）。
+
+**B 划分。**
+
+- B1：软 BA 在 $d=32,K=4$、噪声 0.05 下准确率 1.000，平均成员熵 0（硬划分）。
+- B2：普通 $\mathcal G$ 随 $K$ 单调上升，argmax 在 $K=7$，**不能作为选择 $K$ 的准则**。去掉随机划分零模型后的 $\mathcal G_{\rm null}$ 在 $K=4$ 处取最大值 11.46，与真实 $K$ 一致。
+- B3：从 8 个过分割簇出发，自底向上剪枝得到 4 个簇，准确率 1.000。
+
+**C 诊断。**
+
+- C1：标签噪声从 0 增至 0.5 时，$\mathcal G$ 从 12.76 单调降至 3.20，$\Lambda$ 基本不变（约 1.39），$\Delta R$ 下降。这说明噪声主要通过几何收益 $\Delta R$ 体现，而 $\Lambda$ 对噪声不敏感。
+- C2：临界分辨率 $\epsilon^\star$：干净标签为 1.59，30% 噪声为 1.26。噪声使划分在更细的分辨率下即失效。
+
+## 对草稿的检查与修正
+
+1. **§3.2 M1 的 $\mathcal G$ 不能直接用于选 $K$。** 普通 $\mathcal G$ 对细分单调不减（与 P2 一致），需要减去随机划分的零模型均值（§2.4 的做法）。草稿在 §3.2 中漏掉了这一步，应补上：$\mathcal G_{\rm null}=\Delta R-\overline{\Delta R}_{\rm null}-\Lambda$。
+2. **多尺度层级的分解要明确。** 只有单一分辨率时 $\sum_{v}P_v\Delta R_v$ 才会望远镜相消。使用分辨率序列时，$\mathcal G_{\rm layered}=\sum_\ell\sum_{v\in V_\ell}P_v[\Delta R_v(\epsilon_\ell)-\gamma_\ell\Lambda_v]$ 不再等于 $R-\mathcal Z$，它是一个新的目标而非恒等式。草稿 §2.1 的表述可以保留，但应注明两者的区别。
+3. **$\gamma$ 的量级。** 在 $d=100$ 时 $\Delta R^\star\approx45$ nat，而 $\Lambda\approx1.4$ nat，两者相差一个数量级，因此 $\gamma$ 必须按维数或有效维数缩放。本实验在 $d=32$ 时 $\gamma=1$ 即可工作。
+4. **合成层级的局限。** 构造"超类正交、叶在超类内部各向异性"的数据时发现，若叶正交于同一超类子空间，超类划分会与其他配对方式几何上等价，层级结构在几何上不可见。最终采用的各向异性叶使叶间差异为二阶效应，叶层的 Jensen 间隙仅略低于 $\Lambda$，因此叶层分裂被拒绝。这是诚实的结果，说明惩罚项起作用，但也意味着叶层的可分辨性需要更强的合成数据或真实数据来验证。
+
+## 文件
+
+- `coding_rate.py`：编码率、边际能量、有效维数、闭式基准。
+- `sheaf.py`：树结构、$\Lambda$ 与 $\Delta R$、净收益、软划分（MM + BA）、自顶向下与自底向上构建。
+- `diagnostics.py`：M1–M7 中的平坦划分诊断与临界分辨率。
+- `data.py`：合成数据（子空间混合、正交框架基准、两级混合、标签污染）。
+- `run_experiments.py`：全部实验与图表。
+- `tests/test_identities.py`：恒等式与数值核的测试。
+- `results/`：实验输出（JSON 与图）。
