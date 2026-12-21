@@ -21,3 +21,5 @@ research/
 skills-lock.json
 
 uv.lock
+# Exported feature files (large; keep out of git)
+*.npz
