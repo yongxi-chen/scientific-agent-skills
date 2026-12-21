@@ -77,3 +77,50 @@ python -m continuous_sheaf_entropy.run_experiments
 - `run_experiments.py`：全部实验与图表。
 - `tests/test_identities.py`：恒等式与数值核的测试。
 - `results/`：实验输出（JSON 与图）。
+
+
+## CIFAR-10 实验（真实数据）
+
+运行方式：
+
+```
+git clone --depth 1 https://github.com/YoongiKim/CIFAR-10-images.git /tmp/cifar/cifar_png
+python -m continuous_sheaf_entropy.cifar_experiments supervised
+python -m continuous_sheaf_entropy.cifar_experiments cluster
+python -m continuous_sheaf_entropy.cifar_experiments select
+python -m continuous_sheaf_entropy.cifar_experiments noise
+```
+
+**数据来源。** 官方 Toronto 源在沙箱中不可达，因此使用 GitHub 上的 JPEG 导出版本（50k 训练、10k 测试，每类 5000/1000，已核对计数）。它未与官方 pickle 逐字节比对，数据未入库。
+
+**特征。** 像素展平后做 PCA（只在训练集拟合），再做 L2 归一化，符号约定与 MCR² 一致。没有可用的预训练网络权重，因此绝对精度远低于论文级结果，应理解为"像素特征上的相对比较"。
+
+**协议。** 训练集中分层留出 5000 张作为验证集，超参数只在验证集上选择，测试集只用一次。
+
+### 1. 有监督：类子空间分类器（`supervised.json`）
+
+- 分类器：每类取 $\Sigma_k$ 的主子空间，只保留 $\lambda>\epsilon^2/d$ 的方向（即每方向编码率超过 $\tfrac12\ln2$），按最小残差分类。
+- 网格：$d\in\{32,\dots,1024\}$，$\epsilon\in\{0.3,\dots,1.1\}$，共 30 组。
+- 验证集选中：$d=1024$，$\epsilon=0.9$，验证准确率 0.3542。
+- **测试准确率：子空间分类器 0.3525；最近质心 0.2575；逻辑回归 0.3878。**
+- 选中的 $d$ 处于网格上界附近，更高维可能继续提升。
+
+### 2. 无监督：软 BA 与 k-means（`cluster.json`）
+
+- 调参网格：$d\in\{32,64,128\}$，$\epsilon\in\{0.5,0.9,1.3,1.8\}$，温度终点 $\gamma_{\rm end}\in\{1.0,0.3,0.1\}$，共 36 组。使用了标签（验证集 ACC）。
+- 验证集 k-means（$d=128$）：ACC 0.2385，NMI 0.0961。
+- 验证集选中：$d=64$，$\epsilon=0.9$，$\gamma_{\rm end}=0.1$，验证 ACC 0.2330。
+- **测试（3000 张）：软 BA ACC 0.1913，k-means ACC 0.2323。软 BA 低于 k-means。**
+- 验证到测试的下降（0.233 到 0.191）大于子采样的抽样误差，说明调参对验证集有一定过拟合。
+
+### 3. 不用标签选择 $K$（`select.json`）
+
+- 固定 $d=64,\epsilon=0.7$，$K=2,\dots,16$，在 2000 张验证样本上比较。
+- $\arg\max_K\mathcal G_{\rm null}=7$（真实类数 10）；$\arg\max_K\mathcal G=16$（单调上升，不可用）。
+- 结论：零模型修正后的准则能避免普通 $\mathcal G$ 的失效，但在像素特征上选出的 $K$ 仍偏小（7 而非 10）。
+
+### 4. 标签噪声与临界分辨率（`noise.json`）
+
+- 真实标签在 $d=64,\epsilon=0.7$ 下 $\mathcal G=-0.525<0$，即像素特征上真实类划分在此分辨率下不划算。这是一个实质结论，说明像素空间中的类结构不足以支撑 $\Lambda=\ln10$ 的标签代价。
+- 临界分辨率 $\epsilon^\star=0.543$：只有在更细的分辨率下真实划分才有正的净收益。
+- 标签污染 0 到 0.5 时，$\mathcal G$ 从 -0.525 单调降至 -1.127，与合成数据的方向一致。
