@@ -30,7 +30,7 @@ echo "== 3. Python packages (first run only)"
 if [ ! -x .venv/bin/python ]; then
   "$PY" -m venv .venv
   .venv/bin/pip install -q --upgrade pip
-  .venv/bin/pip install -q numpy scipy scikit-learn pillow matplotlib pytest pyflakes
+  .venv/bin/pip install -q numpy scipy scikit-learn pillow matplotlib pytest pyflakes jax optax
 fi
 PYBIN=.venv/bin/python
 

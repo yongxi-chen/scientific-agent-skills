@@ -206,3 +206,66 @@ python -m continuous_sheaf_entropy.cifar_plan_c corr select test report        #
 - 注意：smoke 报告的"Reference"行引用的是像素特征下的有监督基线，与 CNN 特征不对应，请勿在 CNN 结果中引用。
 
 **下一步。** 要做真正的深度特征实验，需要有人提供权重文件（放在仓库外，或者在本地提取好特征后上传到 `/tmp/cifar/`）。拿到后，`FEATURES` 机制（见 `cifar_common.py`）可以直接接入：只需把特征保存为与 `cnn_feats.npz` 相同格式即可。
+
+## ZENN 式优化：用梯度训练同一目标（冻结特征）
+
+ZENN（<https://github.com/WilliamMoriaty/ZENN>，CIFAR-10 的 ViT-B/32 脚本）用两个耦合网络 $E(x)$、$S(x)$ 输出每类、每个温度的分数，对温度网格做软最小（soft-min），再用 AdamW 端到端训练。本节保留这一优化结构，但把每个温度上的损失换成我们的净收益。
+
+**构造。** 设 $\{T_m\}_{m=0}^{M-1}$ 为温度网格，$T_0=1$，其余 $T_m\in[0.1,10]$ 可学习。
+
+$$
+s_c(x,T)=-\frac{E_c(x)-T\,S_c(x)}{T+\epsilon_0}-\Big(\frac{S_c(x)}{100}\Big)^2,\qquad S=\mathrm{softplus}(\cdot),\qquad P_m(c\mid x)=\mathrm{softmax}_c\,s_c(x,T_m).
+$$
+
+这里 $\epsilon_0=10^{-9}$ 是数值保护。每个 $m$ 给出一个软划分 $Q_m=P_m^\top\in\mathbb R^{K\times n}$，$K=10$，$n$ 为批量大小。对批量计算
+
+$$
+p_c=\frac1n\sum_i Q_{ci},\quad \Lambda_m=H(p)-\frac1n\sum_i H(Q_{\cdot i}),\quad \Delta R_m=R(\mathbf 1)-\sum_c p_c R(Q_{c\cdot}),\quad L_m=-(\Delta R_m-\gamma\Lambda_m).
+$$
+
+$\Lambda_m$ 是标签信息 $I(X;C)$，$\Delta R_m$ 是 Jensen 间隙，$R(w)=\tfrac12\log\det(I+\tfrac{d}{\epsilon^2}\Sigma_w)$ 为编码率。$L_m=-G_m$，其中 $G_m$ 是单层净收益，它恰好等于 $R_{\rm root}-\mathcal Z_{\rm root}$（测试 `test_net_gain_equals_root_minus_sheaf_entropy` 验证）。温度混合与 ZENN 相同：
+
+$$
+q_m=\mathrm{softmax}_m(-5L_m),\qquad \mathcal L_{\rm sheaf}=\sum_m q_m L_m .
+$$
+
+ZENN 的监督目标为 $\mathcal L_{\rm CE}=\frac1n\sum_i\sum_m q_m(x_i)\,\mathrm{CE}_m(x_i)$，其中 $q_m(x_i)=\mathrm{softmax}_m(-5\,\mathrm{CE}_m(x_i))$。两者使用相同的头、温度网格、AdamW（学习率 $10^{-3}$，权重衰减 $10^{-4}$，余弦衰减，批量 512，20 轮，梯度裁剪 1）。
+
+**与 ZENN 的差别。** ZENN 训练 ViT-B/32（8 卡 GPU），这里只能在冻结的像素 PCA 特征（$d=64$）上训练两个 MLP 头。因此只复现了损失结构与优化器，不复现其绝对精度。
+
+**评估的两个注意点（重要）。**
+
+1. ZENN 的测试评估使用标签：$q(T\mid x,y)\propto\exp(-\mathrm{CE}_m(x,y))$，再取 $\arg\max_c\sum_m q_m P_m(c\mid x)$。这把真实标签泄露进了预测，因此它不是有效的分类准确率。下表把它单独列出。
+2. 我们的净收益目标不使用标签，因此其预测是无标签的。ZENN 的 CE 需要标签训练，其无标签预测只能取 $T=1$ 头，或用每个样本的预测熵做软最小（$q_m(x)=\mathrm{softmax}_m(-5H_m(x))$）。
+
+**温度坍缩的修正。** 第一次运行中三个可学习温度落到同一个值，因为完全相同的初值使损失对 $T_1,T_2,T_3$ 对称，梯度永远相同。已改为初始化在 $[-2,2]$ 上等间距展开，并加入测试 `test_learned_temperatures_start_distinct`。
+
+**运行方式**（仓库根目录；需要 `jax` 与 `optax`，已写入 `server_run.sh` 的依赖中）：
+
+```
+FEATURES=pixel python -m continuous_sheaf_entropy.cifar_zenn
+FEATURES=dino FEATURE_FILE=/path/cifar_feats.npz python -m continuous_sheaf_entropy.cifar_zenn
+```
+
+**协议。** 与其他方案相同的像素 PCA 特征，验证集 2000、测试集 2000。`(eps, gamma)` 在验证集上按 Hungarian 准确率选择（使用标签，为 oracle 选择）：网格 $\epsilon\in\{0.9,1.3\}$，$\gamma\in\{0.5,1.0\}$，选中 $\epsilon=0.9$，$\gamma=0.5$。测试使用种子 0、1、2，报告均值 ± 标准误。
+
+**结果（测试，pixel，d=64）**
+
+| 方法 | 测试 |
+|---|---|
+| ZENN 目标，监督 CE，$T=1$ 头（无标签预测） | 0.339 ± 0.017 |
+| ZENN 目标，监督 CE，熵加权温度混合（无标签） | 0.431 ± 0.011 |
+| ZENN 目标，标签后验协议（**使用测试标签，不是有效准确率**） | 0.826 ± 0.003 |
+| 我们的净收益目标，ZENN 优化器（无标签，Hungarian ACC） | 0.241 ± 0.008 |
+| 我们的净收益目标，ZENN 优化器（无标签，NMI） | 0.117 ± 0.002 |
+| 我们的目标，标签后验协议（诊断，使用测试标签） | 0.112 ± 0.025 |
+| k-means（无标签，Hungarian ACC） | 0.230 ± 0.008 |
+| k-means（无标签，NMI） | 0.104 ± 0.002 |
+| 逻辑回归（有监督，确定性单次拟合，无种子方差） | 0.403 |
+
+**结论。**
+
+- ZENN 报告的高准确率主要来自评估中的标签泄露：同一模型在无标签预测下只有 0.34–0.43。
+- 净收益目标经梯度训练后，聚类精度与 NMI 与 k-means 基本持平（0.241 对 0.230；0.117 对 0.104），但没有超过它。因此梯度优化在这组特征上没有带来额外收益。
+- 学到的 $G_m$ 在四个温度上只差约 0.01 nat（见 `zenn_gd.json`），即温度混合几乎是均匀的，$\gamma=1$ 时聚类退化（验证 ACC 0.16）。
+- 结果保存在 `results/cifar/<FEATURES>/zenn_gd.json` 与 `zenn_gd.md`。

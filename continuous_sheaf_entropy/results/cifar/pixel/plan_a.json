@@ -1,0 +1,942 @@
+{
+  "grid": [
+    {
+      "d": 32,
+      "sched": [
+        0.9,
+        0.9
+      ],
+      "gamma": 0.25,
+      "leaf_acc": 0.19,
+      "leaf_nmi": 0.07537720033010531,
+      "sup_acc": 0.5115,
+      "n_leaves": 12,
+      "leaves_per_superclass": [
+        6,
+        6
+      ],
+      "G_layered": -0.9662138709412094,
+      "identity_err": 1.1102230246251565e-15
+    },
+    {
+      "d": 32,
+      "sched": [
+        0.9,
+        0.9
+      ],
+      "gamma": 0.5,
+      "leaf_acc": 0.1675,
+      "leaf_nmi": 0.06249026327908938,
+      "sup_acc": 0.5115,
+      "n_leaves": 6,
+      "leaves_per_superclass": [
+        5,
+        1
+      ],
+      "G_layered": -0.6090422451228681,
+      "identity_err": 2.220446049250313e-16
+    },
+    {
+      "d": 32,
+      "sched": [
+        0.9,
+        0.9
+      ],
+      "gamma": 0.75,
+      "leaf_acc": 0.1,
+      "leaf_nmi": 0.0,
+      "sup_acc": NaN,
+      "n_leaves": 1,
+      "leaves_per_superclass": [],
+      "G_layered": 0.0,
+      "identity_err": 0.0
+    },
+    {
+      "d": 32,
+      "sched": [
+        0.9,
+        0.5
+      ],
+      "gamma": 0.25,
+      "leaf_acc": 0.209,
+      "leaf_nmi": 0.08784268661287377,
+      "sup_acc": 0.5115,
+      "n_leaves": 12,
+      "leaves_per_superclass": [
+        6,
+        6
+      ],
+      "G_layered": 0.0695647852991079,
+      "identity_err": 2.4424906541753444e-15
+    },
+    {
+      "d": 32,
+      "sched": [
+        0.9,
+        0.5
+      ],
+      "gamma": 0.5,
+      "leaf_acc": 0.209,
+      "leaf_nmi": 0.08784268661287377,
+      "sup_acc": 0.5115,
+      "n_leaves": 12,
+      "leaves_per_superclass": [
+        6,
+        6
+      ],
+      "G_layered": 0.0695647852991079,
+      "identity_err": 2.4424906541753444e-15
+    },
+    {
+      "d": 32,
+      "sched": [
+        0.9,
+        0.5
+      ],
+      "gamma": 0.75,
+      "leaf_acc": 0.1,
+      "leaf_nmi": 0.0,
+      "sup_acc": NaN,
+      "n_leaves": 1,
+      "leaves_per_superclass": [],
+      "G_layered": 0.0,
+      "identity_err": 0.0
+    },
+    {
+      "d": 32,
+      "sched": [
+        0.7,
+        0.7
+      ],
+      "gamma": 0.25,
+      "leaf_acc": 0.2195,
+      "leaf_nmi": 0.08974748299113625,
+      "sup_acc": 0.5155,
+      "n_leaves": 11,
+      "leaves_per_superclass": [
+        5,
+        6
+      ],
+      "G_layered": -0.41872005256549805,
+      "identity_err": 9.992007221626409e-16
+    },
+    {
+      "d": 32,
+      "sched": [
+        0.7,
+        0.7
+      ],
+      "gamma": 0.5,
+      "leaf_acc": 0.208,
+      "leaf_nmi": 0.09426570142428305,
+      "sup_acc": 0.5155,
+      "n_leaves": 12,
+      "leaves_per_superclass": [
+        6,
+        6
+      ],
+      "G_layered": -0.3595151250738686,
+      "identity_err": 2.6645352591003757e-15
+    },
+    {
+      "d": 32,
+      "sched": [
+        0.7,
+        0.7
+      ],
+      "gamma": 0.75,
+      "leaf_acc": 0.1,
+      "leaf_nmi": 0.0,
+      "sup_acc": NaN,
+      "n_leaves": 1,
+      "leaves_per_superclass": [],
+      "G_layered": 0.0,
+      "identity_err": 0.0
+    },
+    {
+      "d": 32,
+      "sched": [
+        0.7,
+        0.5
+      ],
+      "gamma": 0.25,
+      "leaf_acc": 0.219,
+      "leaf_nmi": 0.09080613691728136,
+      "sup_acc": 0.5155,
+      "n_leaves": 12,
+      "leaves_per_superclass": [
+        6,
+        6
+      ],
+      "G_layered": 0.20933278385331539,
+      "identity_err": 8.326672684688674e-16
+    },
+    {
+      "d": 32,
+      "sched": [
+        0.7,
+        0.5
+      ],
+      "gamma": 0.5,
+      "leaf_acc": 0.219,
+      "leaf_nmi": 0.09080613691728136,
+      "sup_acc": 0.5155,
+      "n_leaves": 12,
+      "leaves_per_superclass": [
+        6,
+        6
+      ],
+      "G_layered": 0.20933278385331539,
+      "identity_err": 8.326672684688674e-16
+    },
+    {
+      "d": 32,
+      "sched": [
+        0.7,
+        0.5
+      ],
+      "gamma": 0.75,
+      "leaf_acc": 0.1,
+      "leaf_nmi": 0.0,
+      "sup_acc": NaN,
+      "n_leaves": 1,
+      "leaves_per_superclass": [],
+      "G_layered": 0.0,
+      "identity_err": 0.0
+    },
+    {
+      "d": 32,
+      "sched": [
+        0.5,
+        0.5
+      ],
+      "gamma": 0.25,
+      "leaf_acc": 0.208,
+      "leaf_nmi": 0.0929037029264551,
+      "sup_acc": 0.5425,
+      "n_leaves": 12,
+      "leaves_per_superclass": [
+        6,
+        6
+      ],
+      "G_layered": 0.45028392497401365,
+      "identity_err": 9.43689570931383e-16
+    },
+    {
+      "d": 32,
+      "sched": [
+        0.5,
+        0.5
+      ],
+      "gamma": 0.5,
+      "leaf_acc": 0.208,
+      "leaf_nmi": 0.0929037029264551,
+      "sup_acc": 0.5425,
+      "n_leaves": 12,
+      "leaves_per_superclass": [
+        6,
+        6
+      ],
+      "G_layered": 0.45028392497401365,
+      "identity_err": 9.43689570931383e-16
+    },
+    {
+      "d": 32,
+      "sched": [
+        0.5,
+        0.5
+      ],
+      "gamma": 0.75,
+      "leaf_acc": 0.203,
+      "leaf_nmi": 0.08346472080162924,
+      "sup_acc": 0.5425,
+      "n_leaves": 10,
+      "leaves_per_superclass": [
+        5,
+        5
+      ],
+      "G_layered": 0.41280537573557896,
+      "identity_err": 1.1102230246251565e-15
+    },
+    {
+      "d": 64,
+      "sched": [
+        0.9,
+        0.9
+      ],
+      "gamma": 0.25,
+      "leaf_acc": 0.201,
+      "leaf_nmi": 0.08171418016454379,
+      "sup_acc": 0.5295,
+      "n_leaves": 12,
+      "leaves_per_superclass": [
+        6,
+        6
+      ],
+      "G_layered": 0.1639520454394357,
+      "identity_err": 2.0539125955565396e-15
+    },
+    {
+      "d": 64,
+      "sched": [
+        0.9,
+        0.9
+      ],
+      "gamma": 0.5,
+      "leaf_acc": 0.201,
+      "leaf_nmi": 0.08171418016454379,
+      "sup_acc": 0.5295,
+      "n_leaves": 12,
+      "leaves_per_superclass": [
+        6,
+        6
+      ],
+      "G_layered": 0.1639520454394357,
+      "identity_err": 2.0539125955565396e-15
+    },
+    {
+      "d": 64,
+      "sched": [
+        0.9,
+        0.9
+      ],
+      "gamma": 0.75,
+      "leaf_acc": 0.162,
+      "leaf_nmi": 0.06786246934829378,
+      "sup_acc": 0.5295,
+      "n_leaves": 4,
+      "leaves_per_superclass": [
+        3,
+        1
+      ],
+      "G_layered": -0.059345336845431085,
+      "identity_err": 8.881784197001252e-16
+    },
+    {
+      "d": 64,
+      "sched": [
+        0.9,
+        0.5
+      ],
+      "gamma": 0.25,
+      "leaf_acc": 0.172,
+      "leaf_nmi": 0.06250458054540207,
+      "sup_acc": 0.5295,
+      "n_leaves": 12,
+      "leaves_per_superclass": [
+        6,
+        6
+      ],
+      "G_layered": 1.8077034332575765,
+      "identity_err": 2.6645352591003757e-15
+    },
+    {
+      "d": 64,
+      "sched": [
+        0.9,
+        0.5
+      ],
+      "gamma": 0.5,
+      "leaf_acc": 0.172,
+      "leaf_nmi": 0.06250458054540207,
+      "sup_acc": 0.5295,
+      "n_leaves": 12,
+      "leaves_per_superclass": [
+        6,
+        6
+      ],
+      "G_layered": 1.8077034332575765,
+      "identity_err": 2.6645352591003757e-15
+    },
+    {
+      "d": 64,
+      "sched": [
+        0.9,
+        0.5
+      ],
+      "gamma": 0.75,
+      "leaf_acc": 0.184,
+      "leaf_nmi": 0.06173950066938653,
+      "sup_acc": 0.5295,
+      "n_leaves": 10,
+      "leaves_per_superclass": [
+        6,
+        4
+      ],
+      "G_layered": 1.4983863633742356,
+      "identity_err": 1.7763568394002505e-15
+    },
+    {
+      "d": 64,
+      "sched": [
+        0.7,
+        0.7
+      ],
+      "gamma": 0.25,
+      "leaf_acc": 0.182,
+      "leaf_nmi": 0.07890468229417635,
+      "sup_acc": 0.544,
+      "n_leaves": 12,
+      "leaves_per_superclass": [
+        6,
+        6
+      ],
+      "G_layered": 1.0446565495739009,
+      "identity_err": 3.552713678800501e-15
+    },
+    {
+      "d": 64,
+      "sched": [
+        0.7,
+        0.7
+      ],
+      "gamma": 0.5,
+      "leaf_acc": 0.182,
+      "leaf_nmi": 0.07890468229417635,
+      "sup_acc": 0.544,
+      "n_leaves": 12,
+      "leaves_per_superclass": [
+        6,
+        6
+      ],
+      "G_layered": 1.0446565495739009,
+      "identity_err": 3.552713678800501e-15
+    },
+    {
+      "d": 64,
+      "sched": [
+        0.7,
+        0.7
+      ],
+      "gamma": 0.75,
+      "leaf_acc": 0.185,
+      "leaf_nmi": 0.07960983829790685,
+      "sup_acc": 0.544,
+      "n_leaves": 10,
+      "leaves_per_superclass": [
+        6,
+        4
+      ],
+      "G_layered": 0.8760776876637391,
+      "identity_err": 1.1102230246251565e-15
+    },
+    {
+      "d": 64,
+      "sched": [
+        0.7,
+        0.5
+      ],
+      "gamma": 0.25,
+      "leaf_acc": 0.189,
+      "leaf_nmi": 0.06884362469563376,
+      "sup_acc": 0.544,
+      "n_leaves": 12,
+      "leaves_per_superclass": [
+        6,
+        6
+      ],
+      "G_layered": 2.0634001964057376,
+      "identity_err": 3.552713678800501e-15
+    },
+    {
+      "d": 64,
+      "sched": [
+        0.7,
+        0.5
+      ],
+      "gamma": 0.5,
+      "leaf_acc": 0.189,
+      "leaf_nmi": 0.06884362469563376,
+      "sup_acc": 0.544,
+      "n_leaves": 12,
+      "leaves_per_superclass": [
+        6,
+        6
+      ],
+      "G_layered": 2.0634001964057376,
+      "identity_err": 3.552713678800501e-15
+    },
+    {
+      "d": 64,
+      "sched": [
+        0.7,
+        0.5
+      ],
+      "gamma": 0.75,
+      "leaf_acc": 0.1905,
+      "leaf_nmi": 0.06825474414852013,
+      "sup_acc": 0.544,
+      "n_leaves": 10,
+      "leaves_per_superclass": [
+        6,
+        4
+      ],
+      "G_layered": 1.7440003811846148,
+      "identity_err": 1.3322676295501878e-15
+    },
+    {
+      "d": 64,
+      "sched": [
+        0.5,
+        0.5
+      ],
+      "gamma": 0.25,
+      "leaf_acc": 0.1905,
+      "leaf_nmi": 0.07198945660909853,
+      "sup_acc": 0.5585,
+      "n_leaves": 11,
+      "leaves_per_superclass": [
+        5,
+        6
+      ],
+      "G_layered": 2.356613741910353,
+      "identity_err": 5.329070518200751e-15
+    },
+    {
+      "d": 64,
+      "sched": [
+        0.5,
+        0.5
+      ],
+      "gamma": 0.5,
+      "leaf_acc": 0.1905,
+      "leaf_nmi": 0.07198945660909853,
+      "sup_acc": 0.5585,
+      "n_leaves": 11,
+      "leaves_per_superclass": [
+        5,
+        6
+      ],
+      "G_layered": 2.356613741910353,
+      "identity_err": 5.329070518200751e-15
+    },
+    {
+      "d": 64,
+      "sched": [
+        0.5,
+        0.5
+      ],
+      "gamma": 0.75,
+      "leaf_acc": 0.1935,
+      "leaf_nmi": 0.07094287683504595,
+      "sup_acc": 0.5585,
+      "n_leaves": 7,
+      "leaves_per_superclass": [
+        3,
+        4
+      ],
+      "G_layered": 1.8021514196203308,
+      "identity_err": 6.217248937900877e-15
+    },
+    {
+      "d": 128,
+      "sched": [
+        0.9,
+        0.9
+      ],
+      "gamma": 0.25,
+      "leaf_acc": 0.1955,
+      "leaf_nmi": 0.08246626507487377,
+      "sup_acc": 0.542,
+      "n_leaves": 12,
+      "leaves_per_superclass": [
+        6,
+        6
+      ],
+      "G_layered": 1.977876599765554,
+      "identity_err": 4.218847493575595e-15
+    },
+    {
+      "d": 128,
+      "sched": [
+        0.9,
+        0.9
+      ],
+      "gamma": 0.5,
+      "leaf_acc": 0.2015,
+      "leaf_nmi": 0.08197710523462368,
+      "sup_acc": 0.542,
+      "n_leaves": 10,
+      "leaves_per_superclass": [
+        4,
+        6
+      ],
+      "G_layered": 1.6493149331696038,
+      "identity_err": 2.220446049250313e-15
+    },
+    {
+      "d": 128,
+      "sched": [
+        0.9,
+        0.9
+      ],
+      "gamma": 0.75,
+      "leaf_acc": 0.197,
+      "leaf_nmi": 0.08261022195707533,
+      "sup_acc": 0.542,
+      "n_leaves": 7,
+      "leaves_per_superclass": [
+        2,
+        5
+      ],
+      "G_layered": 1.234793481565435,
+      "identity_err": 1.3322676295501878e-15
+    },
+    {
+      "d": 128,
+      "sched": [
+        0.9,
+        0.5
+      ],
+      "gamma": 0.25,
+      "leaf_acc": 0.171,
+      "leaf_nmi": 0.05310123885904968,
+      "sup_acc": 0.542,
+      "n_leaves": 10,
+      "leaves_per_superclass": [
+        4,
+        6
+      ],
+      "G_layered": 4.795035218764058,
+      "identity_err": 1.7763568394002505e-15
+    },
+    {
+      "d": 128,
+      "sched": [
+        0.9,
+        0.5
+      ],
+      "gamma": 0.5,
+      "leaf_acc": 0.178,
+      "leaf_nmi": 0.058680344826472754,
+      "sup_acc": 0.542,
+      "n_leaves": 7,
+      "leaves_per_superclass": [
+        2,
+        5
+      ],
+      "G_layered": 3.2367022906346454,
+      "identity_err": 4.440892098500626e-15
+    },
+    {
+      "d": 128,
+      "sched": [
+        0.9,
+        0.5
+      ],
+      "gamma": 0.75,
+      "leaf_acc": 0.178,
+      "leaf_nmi": 0.0640907506625941,
+      "sup_acc": 0.542,
+      "n_leaves": 5,
+      "leaves_per_superclass": [
+        2,
+        3
+      ],
+      "G_layered": 2.384564693540061,
+      "identity_err": 6.217248937900877e-15
+    },
+    {
+      "d": 128,
+      "sched": [
+        0.7,
+        0.7
+      ],
+      "gamma": 0.25,
+      "leaf_acc": 0.191,
+      "leaf_nmi": 0.07064426405108368,
+      "sup_acc": 0.5405,
+      "n_leaves": 9,
+      "leaves_per_superclass": [
+        4,
+        5
+      ],
+      "G_layered": 2.949438450133027,
+      "identity_err": 3.1086244689504383e-15
+    },
+    {
+      "d": 128,
+      "sched": [
+        0.7,
+        0.7
+      ],
+      "gamma": 0.5,
+      "leaf_acc": 0.191,
+      "leaf_nmi": 0.07064426405108368,
+      "sup_acc": 0.5405,
+      "n_leaves": 9,
+      "leaves_per_superclass": [
+        4,
+        5
+      ],
+      "G_layered": 2.949438450133027,
+      "identity_err": 3.1086244689504383e-15
+    },
+    {
+      "d": 128,
+      "sched": [
+        0.7,
+        0.7
+      ],
+      "gamma": 0.75,
+      "leaf_acc": 0.184,
+      "leaf_nmi": 0.06734700909419354,
+      "sup_acc": 0.5405,
+      "n_leaves": 6,
+      "leaves_per_superclass": [
+        2,
+        4
+      ],
+      "G_layered": 2.136445343400055,
+      "identity_err": 0.0
+    },
+    {
+      "d": 128,
+      "sched": [
+        0.7,
+        0.5
+      ],
+      "gamma": 0.25,
+      "leaf_acc": 0.175,
+      "leaf_nmi": 0.055143342106573665,
+      "sup_acc": 0.5405,
+      "n_leaves": 10,
+      "leaves_per_superclass": [
+        4,
+        6
+      ],
+      "G_layered": 5.23658514888519,
+      "identity_err": 0.0
+    },
+    {
+      "d": 128,
+      "sched": [
+        0.7,
+        0.5
+      ],
+      "gamma": 0.5,
+      "leaf_acc": 0.1825,
+      "leaf_nmi": 0.05558925546147565,
+      "sup_acc": 0.5405,
+      "n_leaves": 8,
+      "leaves_per_superclass": [
+        4,
+        4
+      ],
+      "G_layered": 4.437850054195879,
+      "identity_err": 1.7763568394002505e-15
+    },
+    {
+      "d": 128,
+      "sched": [
+        0.7,
+        0.5
+      ],
+      "gamma": 0.75,
+      "leaf_acc": 0.174,
+      "leaf_nmi": 0.05467037692766142,
+      "sup_acc": 0.5405,
+      "n_leaves": 6,
+      "leaves_per_superclass": [
+        2,
+        4
+      ],
+      "G_layered": 3.1819528915446993,
+      "identity_err": 2.6645352591003757e-15
+    },
+    {
+      "d": 128,
+      "sched": [
+        0.5,
+        0.5
+      ],
+      "gamma": 0.25,
+      "leaf_acc": 0.182,
+      "leaf_nmi": 0.060002689016066715,
+      "sup_acc": 0.548,
+      "n_leaves": 10,
+      "leaves_per_superclass": [
+        4,
+        6
+      ],
+      "G_layered": 5.937468567959275,
+      "identity_err": 1.0658141036401503e-14
+    },
+    {
+      "d": 128,
+      "sched": [
+        0.5,
+        0.5
+      ],
+      "gamma": 0.5,
+      "leaf_acc": 0.182,
+      "leaf_nmi": 0.060002689016066715,
+      "sup_acc": 0.548,
+      "n_leaves": 10,
+      "leaves_per_superclass": [
+        4,
+        6
+      ],
+      "G_layered": 5.937468567959275,
+      "identity_err": 1.0658141036401503e-14
+    },
+    {
+      "d": 128,
+      "sched": [
+        0.5,
+        0.5
+      ],
+      "gamma": 0.75,
+      "leaf_acc": 0.17,
+      "leaf_nmi": 0.054860589030740925,
+      "sup_acc": 0.548,
+      "n_leaves": 5,
+      "leaves_per_superclass": [
+        2,
+        3
+      ],
+      "G_layered": 3.4989414251020383,
+      "identity_err": 6.217248937900877e-15
+    }
+  ],
+  "test": {
+    "oracle (val leaf ACC)": {
+      "d": 32,
+      "sched": [
+        0.7,
+        0.7
+      ],
+      "gamma": 0.25,
+      "val": {
+        "leaf_acc": 0.2195,
+        "G_layered": -0.41872005256549805,
+        "sup_acc": 0.5155
+      },
+      "leaf_acc": {
+        "mean": 0.2042,
+        "sd": 0.006951618516575826,
+        "values": [
+          0.211,
+          0.2055,
+          0.196,
+          0.198,
+          0.2105
+        ]
+      },
+      "leaf_nmi": {
+        "mean": 0.08052437980849705,
+        "sd": 0.0027659253971890666,
+        "values": [
+          0.0831769069065293,
+          0.07957651166687009,
+          0.07636223308172226,
+          0.08283106867038406,
+          0.08067517871697946
+        ]
+      },
+      "sup_acc": {
+        "mean": 0.55,
+        "sd": 0.0,
+        "values": [
+          0.55,
+          0.55,
+          0.55,
+          0.55,
+          0.55
+        ]
+      },
+      "n_leaves": {
+        "mean": 12.0,
+        "sd": 0.0,
+        "values": [
+          12.0,
+          12.0,
+          12.0,
+          12.0,
+          12.0
+        ]
+      },
+      "G_layered": {
+        "mean": -0.4420654518132469,
+        "sd": 0.010561355587504378,
+        "values": [
+          -0.42439384601010194,
+          -0.4489030273222844,
+          -0.4510345881899389,
+          -0.44142523942009304,
+          -0.44457055812381663
+        ]
+      },
+      "identity_err": 1.3322676295501878e-15
+    },
+    "label-free (max layered G)": {
+      "d": 128,
+      "sched": [
+        0.5,
+        0.5
+      ],
+      "gamma": 0.25,
+      "val": {
+        "leaf_acc": 0.182,
+        "G_layered": 5.937468567959275,
+        "sup_acc": 0.548
+      },
+      "leaf_acc": {
+        "mean": 0.1648,
+        "sd": 0.01096927527232314,
+        "values": [
+          0.1625,
+          0.175,
+          0.158,
+          0.177,
+          0.1515
+        ]
+      },
+      "leaf_nmi": {
+        "mean": 0.0465795731022242,
+        "sd": 0.006422335718303008,
+        "values": [
+          0.04399196395863668,
+          0.05534337277820762,
+          0.03791067026726704,
+          0.04909655799551,
+          0.046555300511499635
+        ]
+      },
+      "sup_acc": {
+        "mean": 0.5698,
+        "sd": 0.022969000848970317,
+        "values": [
+          0.555,
+          0.606,
+          0.5555,
+          0.5795,
+          0.553
+        ]
+      },
+      "n_leaves": {
+        "mean": 9.4,
+        "sd": 1.51657508881031,
+        "values": [
+          9.0,
+          8.0,
+          9.0,
+          9.0,
+          12.0
+        ]
+      },
+      "G_layered": {
+        "mean": 5.554068760916094,
+        "sd": 0.8591666235536367,
+        "values": [
+          5.1367812392247245,
+          4.8846879086036346,
+          5.390375526263316,
+          5.306904451301499,
+          7.051594679187293
+        ]
+      },
+      "identity_err": 1.0658141036401503e-14
+    }
+  }
+}
