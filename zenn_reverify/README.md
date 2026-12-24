@@ -160,8 +160,19 @@ CUDA_VISIBLE_DEVICES=0 "$PY" zenn_reverify.py grid \
 
 汇总产物写在 `<out-root>/` 下：
 - `summary.json`：`groups`（每个 `lcr × arm` 的 `mean±std`、`seeds`、每个 seed 的数值 `individual_test_label_acc`）+ `paired_differences`（按相同 seed 配对的差值 `mean±std`、`left_wins` 计数、配对 seed 列表）。
-- `summary.csv`、`summary_figure.png`：表格与柱状图（黑点是单个 seed 实测值，误差棒是样本标准差 `ddof=1`）。
+- `summary.csv`、`summary_figure.png`：表格与主结果柱状图（黑点是单个 seed 实测值，误差棒是样本标准差 `ddof=1`），由 `summarize` 自动生成。
 - `std` 约定：样本标准差 `ddof=1`（`n=1` 时记为 `null`/`None`，**绝不伪造 0 方差**）。
+
+**训练过程动力学曲线图 `training_dynamics.png`**：用同目录下的辅助脚本 `plot_curves.py`（只需 `numpy + matplotlib`，不需要 torch，训练中也能随时跑来看前若干轮的进度）生成：
+
+```bash
+python3 plot_curves.py "$HOME/mcr2_a100_work/results_ours_zennT_c10"
+```
+
+它会读取各格目录的 `history.csv` 和 `qt_history.jsonl`，画 4 行（每个 `lcr` 一列）共享同口径的曲线：
+1. 编码率目标 `Rc - gam2*R_root`（只画组 2、组 3；组 1 纯 CE 没有这一项，标为 N/A、**绝不画成 0**）；
+2. 全局编码率 `R_root`；3. 叶内编码率 `Rc`（两者都是组 2/3 同一公式，可直接对照）；
+4. 组 3 的温度权重 `qT` 平均值曲线（并在角落标注训练完 `result.json` 里的末轮平均温度 `Ts`，未跑完时该项自动省略）。
 
 ---
 
